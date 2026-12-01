@@ -1,8 +1,6 @@
 # Hetionet focal-subgraph benchmark for graph-assisted LLM drug repurposing
 
-**Status: preliminary and unpublished. Please keep this repository private.**
 
-Author: Madalina-Maria Muraru (UMFST G. E. Palade Targu Mures), supervisor Prof. Laszlo-Barna Iantovics.
 
 ## The task
 
