@@ -1,0 +1,49 @@
+2026-11-12T17:20:51Z
+name, memory.total [MiB], driver_version
+NVIDIA H200, 143771 MiB, 595.91.07
+ollama version is 0.40.16
+Python 3.12.3
+--- modele biomedicale 2026-11-12T21:54:19Z ---
+NVIDIA H200, 143771 MiB, 595.91.07
+ollama version is 0.40.16
+NAME                    ID              SIZE      MODIFIED       
+deepseek-r1:8b          6995872bfe4c    5.2 GB    14 minutes ago    
+biomistral-7b:latest    f728e4e3a09b    5.1 GB    4 hours ago       
+medgemma:4b             9fe4e9a6c9bd    3.3 GB    4 hours ago       
+qwen3:4b                359d7dd4bcda    2.5 GB    4 hours ago       
+llama3.2:latest         a80c4f17acd5    2.0 GB    4 hours ago       
+llama3:latest           365c0bd3c000    4.7 GB    5 hours ago       
+medgemma:4b  <-  biblioteca Ollama
+biomistral-7b  <-  MaziyarPanahi/BioMistral-7B-GGUF/BioMistral-7B.Q5_K_M.gguf
+06a08ba27eb65da67b0c039bd6c1b4a4f5f2a7492709696cc65286b39a226732  BioMistral-7B.Q5_K_M.gguf
+## template medgemma:4b
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 }}
+{{- if eq .Role "user" }}<start_of_turn>user
+{{- if and (eq $i 1) $.System }}{{ printf "%s\n%s" $.System .Content }}{{ else }}{{ .Content }}{{ end }}<end_of_turn>
+{{ else if eq .Role "assistant" }}<start_of_turn>model
+{{ .Content }}<end_of_turn>
+{{ end }}
+{{- if $last }}<start_of_turn>model
+{{ end }}
+{{- end }}## parameters medgemma:4b
+stop                           "<end_of_turn>"
+## template biomistral-7b
+[INST] {{ range $index, $_ := .Messages }}
+{{- if eq .Role "system" }}{{ .Content }}
+
+{{ else if eq .Role "user" }}{{ .Content }}[/INST]
+{{- else if eq .Role "assistant" }} {{ .Content }}</s>[INST] {{ end }}
+{{- end }}## parameters biomistral-7b
+stop                           "<|im_start|>"
+stop                           "<|im_end|>"
+--- control anonimizare + reluare deepseek 2026-11-12T22:47:49Z ---
+deepseek-r1:8b (real si anon): options num_ctx=8192 num_predict=2048 temperature=0 seed=0; rularea veche partiala (num_predict 4096, num_ctx implicit) e in old_runs/
+anon (prompts_anon.jsonl din 04 --anonymize): aceleasi setari ca la rularea reala a fiecarui model
+22:38-22:50 UTC: deepseek real (primele ~30 apeluri) si llama3/llama3.2 anon au rulat in paralel pe acelasi GPU, deci seconds e mai mare acolo; dupa 22:50 UTC totul ruleaza secvential
+f48819b58d440da1e020cd5a4e36624f54a1a43268ea8a3d4202f0257ea05734  prompts.jsonl
+c96354fa34404a78f3084e84831c72b675928851f9cfc514a56a0c8912c3a6f4  prompts_anon.jsonl
+3c0cd55456e16c942d3aaa367d7ddefa0896c48413fe355ae4be96ec8fffdab8  anon_map.json
+4fae9c07a46d9268778b925e3ca54eea088375c14a864b2932ea23c9e5335cfb  04_make_prompts.py
+a94f43646ceae46f49ca6ce4abed67299c58a55ffd8759054141d3f9783b779c  05_run_ollama.py
+862edc5d87adebcf7c77f52b5eafd8a1de737435a26686470abb7c61c4c38b8d  06_evaluate.py
